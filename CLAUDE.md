@@ -4,7 +4,7 @@ Guidance for Claude Code (and anyone else) working on this repo.
 
 ## Project
 
-**Nightjar** is the owner's own real-time spy network game. It's inspired by the recruit-dispatch mini-game in Assassin's Creed: Brotherhood (world map, missions with requirements and a percentage chance, real-time countdowns, recruits gaining XP and levels), but it's an original game with its own theme, setting and names: a 1963 spy network in Lisbon against the fictional Meridian Syndicate. Don't use Assassin's Creed names, factions, characters or art. It runs locally on Windows by opening `index.html`. The player is an adult. There's a final mission (Operation Daybreak) that wins the game; play can carry on after it.
+**Nightjar** is the owner's own real-time spy network game. It's inspired by the recruit-dispatch mini-game in Assassin's Creed: Brotherhood (world map, missions with requirements and a percentage chance, real-time countdowns, recruits gaining XP and levels), but it's an original game with its own theme, setting and names: a 1963 spy network in Lisbon against the fictional Meridian Syndicate. Don't use Assassin's Creed names, factions, characters or art. It runs locally on Windows by opening `index.html`, and is also hosted on GitHub Pages at https://marbam.github.io/nightjar/ (served from `main`, so pushing updates it). The player is an adult. There's a final mission (Operation Daybreak) that wins the game; play can carry on after it.
 
 ## Running and testing
 

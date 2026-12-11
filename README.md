@@ -4,7 +4,9 @@ A real-time spy network game in plain HTML and JavaScript. It's 1963. From a qui
 
 ## Play
 
-Double-click `index.html`. No server, build step or install. The game saves itself in the browser (localStorage), and time keeps passing while it's closed (up to 6 hours, can be switched off at HQ).
+**Play online at [marbam.github.io/nightjar](https://marbam.github.io/nightjar/).**
+
+Or double-click `index.html` to play locally. No server, build step or install. The game saves itself in the browser (localStorage), separately for the online and local copies, and time keeps passing while it's closed (up to 6 hours, can be switched off at HQ).
 
 | Control | Action |
 | --- | --- |
