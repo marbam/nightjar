@@ -122,6 +122,31 @@ function check(ok, label, detail) {
     });
     check(win.inf === NJ_SWAY3 && win.funds >= win.mfunds && win.intel >= win.mintel, 'success pays out and weakens the Syndicate in that region', JSON.stringify(win));
 
+    // Cover: blown agents lie low after a success; Cover lowers the risk.
+    const cover = await run(() => {
+        const g = NJ.game, s = g.s;
+        s.agents.forEach((a) => { a.status = 'idle'; });
+        const m = g.spawnMission(5);
+        m.req = false;
+        const a = s.agents[0];
+        a.cover = 0;
+        const r0 = g.blown(a, m);
+        a.cover = 3;
+        const r3 = g.blown(a, m);
+        a.cover = 0;
+        const saved = g.blown;
+        g.blown = () => 1;
+        g.dispatch(m.id, [a.id], 0);
+        s.ops[s.ops.length - 1].chance = 100;
+        g.advance(m.dur + 1);
+        g.blown = saved;
+        const after = a.status;
+        g.advance(NJ.RULES.lieLow + 1);
+        return { r0, r3, after, later: a.status, fail: g.captureChance(a, m) };
+    });
+    check(cover.r0 === 0.34 && Math.abs(cover.r3 - 0.19) < 1e-9 && Math.abs(cover.fail - 0.68) < 1e-9, 'Cover lowers the danger of a mission, which doubles on failure', JSON.stringify(cover));
+    check(cover.after === 'low' && cover.later === 'idle', 'a blown agent lies low after a success, then comes back');
+
     // Levelling and promotion points.
     const lvl = await run(() => {
         const g = NJ.game;
@@ -163,14 +188,14 @@ function check(ok, label, detail) {
     const caught = await run(() => {
         const g = NJ.game, s = g.s;
         s.agents.forEach((a) => { a.status = 'idle'; a.cover = 0; });
-        const saved = NJ.RULES.captureBase;
-        NJ.RULES.captureBase = 1;
+        const saved = g.captureChance;
+        g.captureChance = () => 1;
         const m = g.spawnMission(2);
         const a = s.agents[1];
         g.dispatch(m.id, [a.id], 0);
         s.ops[s.ops.length - 1].chance = 0;
         g.advance(m.dur + 1);
-        NJ.RULES.captureBase = saved;
+        g.captureChance = saved;
         const rescue = s.missions.find((x) => x.rescue === a.id);
         return { status: a.status, rescue: rescue && rescue.title, id: a.id, rid: rescue && rescue.id };
     });
@@ -193,14 +218,14 @@ function check(ok, label, detail) {
     const lost = await run(() => {
         const g = NJ.game, s = g.s;
         s.agents.forEach((a) => { if (a.status !== 'away') a.status = 'idle'; });
-        const saved = NJ.RULES.captureBase;
-        NJ.RULES.captureBase = 1;
+        const saved = g.captureChance;
+        g.captureChance = () => 1;
         const m = g.spawnMission(1);
         const a = g.idle()[0];
         g.dispatch(m.id, [a.id], 0);
         s.ops[s.ops.length - 1].chance = 0;
         g.advance(m.dur + 1);
-        NJ.RULES.captureBase = saved;
+        g.captureChance = saved;
         g.advance(NJ.RULES.rescueWindow + 5);
         return { gone: !g.agent(a.id), lost: s.stats.lost, rescueLeft: s.missions.some((x) => x.rescue === a.id) };
     });
@@ -227,7 +252,7 @@ function check(ok, label, detail) {
         const milestones = {};
         while (!s.won && s.t < 40 * 3600 && guard++ < 200000) {
             // Spend points (mostly Skill), hire, upgrade.
-            for (const a of s.agents) while (a.pts > 0) g.train(a.id, a.cover < 2 ? 'cover' : 'skill');
+            for (const a of s.agents) while (a.pts > 0) g.train(a.id, a.cover < 3 ? 'cover' : 'skill');
             const order = ['safehouse', 'lab', 'medic'];
             for (const k of order) { const u = NJ.UPGRADES[k]; const l = s.upgrades[k]; if (l < u.costs.length && s.funds > u.costs[l] * 1.5) g.upgrade(k); }
             if (s.agents.length < g.capacity() && s.recruits.length) {
@@ -252,7 +277,7 @@ function check(ok, label, detail) {
             }
             if (g.freed() >= 3 && !milestones.three) milestones.three = Math.round(s.t / 60);
             if (g.freed() === 6 && !milestones.six) milestones.six = Math.round(s.t / 60);
-            g.advance(5);
+            g.advance(2);
         }
         return { won: !!s.won, minutes: Math.round(s.t / 60), milestones, finalTries, stats: s.stats, agents: s.agents.map((a) => a.level).join(','), funds: Math.round(s.funds), intel: s.intel };
     });

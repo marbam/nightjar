@@ -9,7 +9,7 @@ Guidance for Claude Code (and anyone else) working on this repo.
 ## Running and testing
 
 - **Play:** double-click `index.html`. No server, build step or install.
-- **Test:** `npm install` once, then `npm test`. This runs `tests/smoke.js` with puppeteer-core and the installed Chrome, using `?seed=1`. Besides the rules, a bot plays a whole game to victory and reports how long it took (about 2 game hours); use it to check balance changes. Screenshots go to `tests/shots/` (gitignored). Look at them after visual changes.
+- **Test:** `npm install` once, then `npm test`. This runs `tests/smoke.js` with puppeteer-core and the installed Chrome, using `?seed=1`. Besides the rules, a bot plays a whole game to victory and reports how long it took (about 40 game minutes); use it to check balance changes. Screenshots go to `tests/shots/` (gitignored). Look at them after visual changes.
 - The panel redraws several times a second, so tests click by screen position (`tap()`), not with element handles.
 - `package.json` exists only for dev tooling (tests and the map build). The game must keep working with no npm install.
 
@@ -28,7 +28,9 @@ Plain scripts loaded with `<script>` tags (no modules, so `file://` works), all 
 ## Design decisions
 
 - Real time at 1× by default, with 3× and 10× for the impatient. Time passes while the game is closed (capped at 6 hours, can be turned off).
-- Failure is costly but recoverable: captured agents get a 15-minute rescue window, and a failed rescue can be retried while time remains. The final mission never captures anyone.
+- Missions are short (25 s to 2 min); the owner found longer ones meant playing at 10× all the time.
+- Cover must matter on every mission, not only on failures (the owner found it useless when it only cut capture risk, since good play rarely fails). Each mission's danger is the chance an agent's cover is blown: after a success they lie low briefly, after a failure the risk doubles and blown means captured. Cover cuts the danger.
+- Failure is costly but recoverable: captured agents get a 6-minute rescue window, and a failed rescue can be retried while time remains. The final mission never captures anyone.
 - Early missions must be winnable by level-1 recruits; a bot once stalled forever when 1-star missions needed too much power.
 
 ## Git

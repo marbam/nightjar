@@ -36,13 +36,15 @@ window.NJ = window.NJ || {};
             const op = s.ops.find((o) => o.id === a.op);
             return '<span class="st away">On mission' + (op ? ' · ' + NJ.clock(op.end - s.t) : '') + '</span>';
         }
+        if (a.status === 'low') return '<span class="st hurt">Lying low · ' + NJ.clock(a.until - s.t) + '</span>';
         if (a.status === 'hurt') return '<span class="st hurt">Recovering · ' + NJ.clock(a.until - s.t) + '</span>';
         if (a.status === 'captured') return '<span class="st caught">Captured in ' + esc(NJ.CITY[a.city] ? NJ.CITY[a.city].name : '?') + ' · ' + NJ.clock(a.until - s.t) + ' to rescue</span>';
         return '<span class="st idle">Ready</span>';
     }
-    function captureRisk(a) {
-        const R = NJ.RULES;
-        return Math.round(100 * Math.max(R.captureMin, R.captureBase - R.capturePerCover * a.cover));
+    // An agent's chance of being blown on 1-star and 5-star missions, as "a–b%".
+    function blownRange(a) {
+        const lo = Math.round(100 * g().blown(a, { tier: 1 })), hi = Math.round(100 * g().blown(a, { tier: 5 }));
+        return lo === hi ? lo + '%' : lo + '–' + hi + '%';
     }
 
     // ---------------------------------------------------------------- header
@@ -159,6 +161,11 @@ window.NJ = window.NJ || {};
             const a = g().agent(id);
             return '<span class="chip" data-act="toggle" data-arg="' + id + '">' + badge(a) + esc(a.name.split(' ')[0]) + ' ✕</span>';
         }).join('') + '</div>';
+        if (!m.final) {
+            const d = NJ.TIER.danger[m.tier];
+            h += '<div class="danger">Danger <b>' + d + '%</b> per agent, less ' + Math.round(NJ.RULES.coverStep * 100) + '% for each point of Cover. Blown agents lie low for '
+                + NJ.clock(NJ.RULES.lieLow) + ' after a success; if the mission fails the risk doubles and blown means captured.</div>';
+        }
         const bc = g().boostCost(m);
         h += '<div class="boostline">Intel boost ' + btn('boost', -1, '−', { off: !p.boosts }) + '<b>' + p.boosts + '</b>'
             + btn('boost', 1, '+', { off: p.boosts >= NJ.RULES.maxBoosts }) + '<small>+' + NJ.RULES.boost + '% each for ' + bc + ' intel</small></div>';
@@ -175,7 +182,7 @@ window.NJ = window.NJ || {};
             const low = m.final && a.level < F.minLevel;
             h += '<div class="arow' + (inTeam ? ' in' : '') + (free && !low ? '' : ' busy') + '"' + (free ? ' data-act="toggle" data-arg="' + a.id + '"' : '') + '>'
                 + badge(a) + '<span class="aname">' + esc(a.name) + '<small>Lv ' + a.level + ' · ' + NJ.SKILL[a.spec].name + ' · Skill ' + a.skill + ' · Cover ' + a.cover + '</small></span>'
-                + (free ? '<span class="contrib">+' + contrib.toFixed(1) + '</span>' : status(a)) + '</div>';
+                + (free ? (m.final ? '' : '<span class="risk" title="Chance of being blown on this mission">' + Math.round(100 * g().blown(a, m)) + '%</span>') + '<span class="contrib">+' + contrib.toFixed(1) + '</span>' : status(a)) + '</div>';
         }
         return h;
     }
@@ -186,13 +193,13 @@ window.NJ = window.NJ || {};
         const s = S();
         let h = '';
         const pending = s.agents.filter((a) => a.pts > 0).length;
-        if (pending) h += '<div class="hint">' + pending + ' agent' + (pending > 1 ? 's have' : ' has') + ' promotion points to spend. Skill adds to their power on every mission; Cover lowers the chance of capture when a mission fails.</div>';
+        if (pending) h += '<div class="hint">' + pending + ' agent' + (pending > 1 ? 's have' : ' has') + ' promotion points to spend. Skill adds to their power on every mission. Cover cuts the chance of being blown (' + Math.round(NJ.RULES.coverStep * 100) + '% a point): blown agents lie low after a success, and are captured after a failure.</div>';
         for (const a of s.agents) {
             const need = NJ.xpNeed(a.level);
             h += '<div class="agent">'
                 + '<div class="ahead">' + badge(a) + '<span class="aname">' + esc(a.name) + '<small>' + NJ.rank(a.level) + ' · Level ' + a.level + '</small></span>' + tag(a.spec) + '</div>'
                 + (a.level < NJ.MAX_LEVEL ? '<div class="xp">' + bar(a.xp / need, 'thin') + '<small>' + a.xp + ' / ' + need + ' XP</small></div>' : '<div class="xp"><small>Top level</small></div>')
-                + '<div class="astats"><span>Skill <b>' + a.skill + '</b></span><span>Cover <b>' + a.cover + '</b></span><span>Capture risk <b>' + captureRisk(a) + '%</b></span><span>Missions <b>' + a.wins + '/' + a.runs + '</b></span></div>'
+                + '<div class="astats"><span>Skill <b>' + a.skill + '</b></span><span>Cover <b>' + a.cover + '</b></span><span title="Chance of being spotted on a 1-star to 5-star mission. Spotted after a success: lies low for a while. After a failure the chance doubles, and spotted means captured.">Blown risk <b>' + blownRange(a) + '</b></span><span>Missions <b>' + a.wins + '/' + a.runs + '</b></span></div>'
                 + '<div class="afoot">' + status(a)
                 + (a.pts ? '<span class="pts">' + a.pts + ' pt' + (a.pts > 1 ? 's' : '') + btn('train', a.id + ':skill', '+ Skill', { cls: 'small' }) + btn('train', a.id + ':cover', '+ Cover', { cls: 'small' }) + '</span>' : '')
                 + (a.status === 'idle' ? btn('retire', a.id, ui.armed === 'retire' + a.id ? 'Really retire?' : 'Retire', { cls: 'small ghost' + (ui.armed === 'retire' + a.id ? ' warn' : '') }) : '')
@@ -403,7 +410,7 @@ window.NJ = window.NJ || {};
             + '<p>The Meridian Syndicate has a hand in every capital: bankers, police chiefs, harbour masters. From a quiet office in Lisbon, you run the network that will take it apart.</p>'
             + '<ul class="howto"><li>Missions turn up in cities across the map. Each needs certain <b>specialties</b> and shows your <b>chance of success</b> as you pick a team.</li>'
             + '<li>Teams go out in <b>real time</b>. When the clock runs down you get money, intel and experience. Agents level up and grow stronger.</li>'
-            + '<li>Failures hurt: agents need time to recover, and some get <b>captured</b>. Rescue them before the trail goes cold.</li>'
+            + '<li>Every mission has a <b>danger</b> rating. Agents whose cover is blown must lie low for a while, or are <b>captured</b> if the mission fails. Rescue them before the trail goes cold.</li>'
             + '<li>Drive the Syndicate out of all six regions, build up money, intel and veteran agents, then launch <b>Operation Daybreak</b>.</li></ul>';
         if (hasSave) {
             const a = g().away;

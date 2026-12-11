@@ -17,14 +17,14 @@ Double-click `index.html`. No server, build step or install. The game saves itse
 
 - **Missions** turn up in 24 cities across six regions, rated 1 to 5 stars. Each wants a specialty (Stealth, Combat, Tech or Charm), sometimes a second one, and some insist on at least one specialist. Unclaimed missions expire.
 - **Chance of success** comes from the team's power: each agent's level plus Skill, ×1.5 if their specialty is the mission's main one (×1.2 for the second). Spend intel on a boost for +15% (up to twice).
-- **Real time.** Missions take from under a minute to about 7 minutes. The panel at the top right counts every operation down.
+- **Real time.** Missions take from about 25 seconds to 2 minutes. The panel at the top right counts every operation down.
 - **Success** pays money and intel, gives each agent XP, and weakens the Syndicate in that region. Free a region and it pays the network a stipend.
-- **Failure** gives a little XP, but agents come home hurt (out for a while) and some are **captured**. A rescue mission appears; leave it too long and they're gone for good.
-- **Promotions.** Each level gives a point for **Skill** (more power on every mission) or **Cover** (less chance of capture).
+- **Danger.** Every mission has a danger rating (10% for 1 star up to 34% for 5 stars): each agent's chance of having their cover blown. After a success, a blown agent lies low for 45 seconds. After a failure the risk doubles, and blown agents are **captured**; the rest come home hurt for a minute. A rescue mission appears for each captured agent; leave it longer than 6 minutes and they're gone for good.
+- **Promotions.** Each level gives a point for **Skill** (more power on every mission) or **Cover** (5% off the danger per point, down to 2%). Skill wins missions; Cover keeps agents working and out of cells.
 - **HQ** sells more safehouse room (4 up to 12 agents), a gadget lab (+10/20/30% team power) and a field hospital (faster recovery). New recruits turn up every few minutes.
 - **Operation Daybreak**, the final mission, opens once all six regions are free. It costs $100,000 and 750 intel and needs six agents of level 8 or higher. A team that covers all four specialties gets +25%.
 
-A test bot finishes a game in about two hours at 1×.
+A test bot finishes a game in about 40 minutes at 1×.
 
 ## Tests
 

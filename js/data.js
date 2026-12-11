@@ -86,12 +86,13 @@ window.NJ = window.NJ || {};
     NJ.TIER = {
         need: [0, 3, 8, 18, 32, 50],          // team power for a 100% chance
         slots: [0, 2, 2, 3, 4, 5],          // most agents a mission takes
-        dur: [0, 50, 100, 170, 260, 380],   // seconds (±15%)
+        dur: [0, 25, 40, 60, 85, 115],     // seconds (±15%)
         funds: [0, 350, 900, 2000, 4200, 8500],
         intel: [0, 6, 15, 32, 60, 110],
         xp: [0, 30, 60, 110, 180, 280],
         sway: [0, 8, 13, 19, 26, 34],       // Syndicate influence removed from the region on success
         boostCost: [0, 5, 10, 20, 35, 55],  // intel per +15% boost
+        danger: [0, 10, 16, 22, 28, 34],    // % chance each agent's cover is blown, before Cover
     };
     NJ.MAX_LEVEL = 10;
     // XP to go from level L to L+1.
@@ -104,13 +105,14 @@ window.NJ = window.NJ || {};
         maxBoosts: 2,
         matchPrimary: 1.5,      // power multiplier for an agent whose specialty is the mission's
         matchSecondary: 1.2,
-        captureBase: 0.45,      // chance each agent on a failed mission is captured...
-        capturePerCover: 0.06,  // ...less this per point of Cover
-        captureMin: 0.05,
-        hurtTime: 120,          // seconds an agent spends recovering after a failed mission
-        rescueWindow: 900,      // seconds to rescue a captured agent before they're gone for good
-        spawnEvery: 20,
-        recruitEvery: 150,
+        coverStep: 0.05,        // each point of Cover takes this off the chance of being blown...
+        blownMin: 0.02,         // ...down to this
+        blownFailMult: 2,       // on a failed mission the risk is doubled, and blown means captured
+        lieLow: 45,             // seconds a blown agent lies low after a successful mission
+        hurtTime: 60,           // seconds an agent spends recovering after a failed mission
+        rescueWindow: 360,      // seconds to rescue a captured agent before they're gone for good
+        spawnEvery: 10,
+        recruitEvery: 90,
         hireBase: 500,
         hireGrowth: 1.3,
         stipend: 1,             // $ per second from each region freed of the Syndicate
@@ -131,7 +133,7 @@ window.NJ = window.NJ || {};
         minLevel: 8,
         need: 160,
         allFour: 1.25, // power bonus when the team covers all four specialties
-        dur: 600,
+        dur: 240,
         boostCost: 100,
     };
 })(window.NJ);

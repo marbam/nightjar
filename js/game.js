@@ -161,7 +161,7 @@ window.NJ = window.NJ || {};
             req: tier >= 3 && rng.chance(0.4), // needs at least one agent of the main specialty
             title: title(skill),
             dur: Math.round(T.dur[tier] * rng.range(0.85, 1.15)),
-            expires: s.t + 300 + tier * 60 + rng() * 180,
+            expires: s.t + 150 + tier * 30 + rng() * 90,
             funds: Math.round(T.funds[tier] * rng.range(0.8, 1.2) / 10) * 10,
             intel: Math.round(T.intel[tier] * rng.range(0.8, 1.2)),
             xp: T.xp[tier],
@@ -212,6 +212,10 @@ window.NJ = window.NJ || {};
         if (m.final && new Set(team.map((a) => a.spec)).size === 4) p *= F.allFour;
         return p;
     };
+
+    // Chance an agent's cover is blown on this mission (doubled if it fails).
+    g.blown = (a, m) => (m.final ? 0 : Math.max(R.blownMin, T.danger[m.tier] / 100 - R.coverStep * a.cover));
+    g.captureChance = (a, m) => (m.final ? 0 : Math.min(0.9, g.blown(a, m) * R.blownFailMult));
 
     g.need = (m) => (m.final ? F.need : T.need[m.tier]);
     g.slots = (m) => (m.final ? F.team : T.slots[m.tier]);
@@ -351,9 +355,9 @@ window.NJ = window.NJ || {};
         for (const op of s.ops.filter((o) => o.end <= s.t)) resolve(op);
 
         for (const a of s.agents.slice()) {
-            if (a.status === 'hurt' && a.until <= s.t) {
+            if ((a.status === 'hurt' || a.status === 'low') && a.until <= s.t) {
+                log('info', a.name + (a.status === 'hurt' ? ' is fit for duty again.' : ' is back in action.'));
                 a.status = 'idle';
-                log('info', a.name + ' is fit for duty again.');
             } else if (a.status === 'captured' && a.until <= s.t && !s.ops.some((o) => o.m.rescue === a.id)) {
                 s.agents.splice(s.agents.indexOf(a), 1);
                 s.stats.lost++;
@@ -413,12 +417,22 @@ window.NJ = window.NJ || {};
             s.funds += m.funds;
             s.intel += m.intel;
             s.stats.earned += m.funds;
+            const blown = [];
             for (const a of team) {
                 a.status = 'idle'; a.op = null; a.runs++; a.wins++;
+                if (!m.final && rng() < g.blown(a, m)) {
+                    a.status = 'low';
+                    a.until = s.t + R.lieLow;
+                    blown.push(a);
+                }
             }
             const gains = [m.funds ? NJ.money(m.funds) : '', m.intel ? m.intel + ' intel' : ''].filter(Boolean).join(', ');
             log('win', 'Success in ' + where + ': ' + m.title + '.' + (gains ? ' ' + gains + '.' : ''));
             event('win', m.title + (gains ? ': ' + gains : ''));
+            if (blown.length) {
+                log('blown', blown.map((a) => a.name).join(' and ') + (blown.length > 1 ? ' were' : ' was') + ' spotted in ' + where + ' and must lie low for a while.');
+                event('blown', blown.map((a) => a.name.split(' ')[0]).join(', ') + ' blown: lying low');
+            }
             for (const a of team) giveXp(a, m.xp);
 
             if (m.rescue) {
@@ -450,8 +464,7 @@ window.NJ = window.NJ || {};
         const caught = [];
         for (const a of team) {
             a.op = null; a.runs++;
-            const p = Math.max(R.captureMin, R.captureBase - R.capturePerCover * a.cover);
-            if (!m.final && rng() < p) {
+            if (rng() < g.captureChance(a, m)) {
                 a.status = 'captured';
                 a.until = s.t + R.rescueWindow;
                 a.city = m.city;
