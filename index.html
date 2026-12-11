@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Nightjar</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%230e1d27'/><path d='M4 18c5-6 9-7 12-3 3-4 7-3 12 3-5-2-8-1-12 3-4-4-7-5-12-3z' fill='%237ee0c3'/></svg>">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header class="top">
+        <div class="brand">NIGHTJAR</div>
+        <div id="stats" class="stats"></div>
+        <div id="controls" class="controls"></div>
+    </header>
+    <main class="layout">
+        <div class="mapwrap">
+            <canvas id="map" aria-label="World map"></canvas>
+            <div id="toasts" class="toasts"></div>
+            <div class="legend">
+                <span><i class="dia" style="--c:#b197fc"></i>Stealth</span>
+                <span><i class="dia" style="--c:#ff7b72"></i>Combat</span>
+                <span><i class="dia" style="--c:#4fc3f7"></i>Tech</span>
+                <span><i class="dia" style="--c:#ffc857"></i>Charm</span>
+                <span><i class="haze"></i>Syndicate</span>
+            </div>
+        </div>
+        <aside class="side">
+            <section class="opsbox">
+                <h2>Active operations <span id="opscount"></span></h2>
+                <div id="ops" class="ops"></div>
+            </section>
+            <nav id="tabs" class="tabs">
+                <button type="button" data-act="tab" data-arg="missions">Missions</button>
+                <button type="button" data-act="tab" data-arg="agents">Agents</button>
+                <button type="button" data-act="tab" data-arg="hq">HQ</button>
+                <button type="button" data-act="tab" data-arg="log">Log</button>
+            </nav>
+            <div id="panel" class="panel"></div>
+        </aside>
+    </main>
+    <div id="tip" class="tip" hidden></div>
+    <div id="modal" class="modal" hidden></div>
+
+    <!-- Plain scripts (no modules) so the game works when index.html is opened straight from disk. -->
+    <script src="js/util.js"></script>
+    <script src="js/mapdata.js"></script>
+    <script src="js/data.js"></script>
+    <script src="js/game.js"></script>
+    <script src="js/sound.js"></script>
+    <script src="js/render.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>

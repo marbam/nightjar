@@ -1,0 +1,14 @@
+{
+  "name": "nightjar",
+  "private": true,
+  "description": "Dev tooling only - the game itself needs no install.",
+  "scripts": {
+    "test": "node tests/smoke.js",
+    "build-map": "node tools/build-map.js"
+  },
+  "devDependencies": {
+    "puppeteer-core": "23.11.1",
+    "topojson-client": "3.1.0",
+    "world-atlas": "2.0.2"
+  }
+}
